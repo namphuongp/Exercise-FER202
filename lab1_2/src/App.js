@@ -80,7 +80,7 @@ function App() {
           {friends.map((f) => (
             <div style={{ marginBottom: "10px" }}>
               <b>
-                {f.name} - {f.age} - {f.address} <button>Follow</button>
+                {f.name} - {f.age} - {f.address} <button>{f.isFollowing ? "Unfollow" : "Follow"}</button>
               </b>
             </div>
           ))}
