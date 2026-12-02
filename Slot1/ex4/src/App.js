@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+npmimport React, { useState } from "react";
 
 const people = [
   { name: "Jack", age: 50 },
