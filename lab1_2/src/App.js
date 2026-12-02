@@ -4,7 +4,6 @@ import friends from "./datas/friends";
 import { useState } from "react";
 function App() {
   const [status, setStatus] = useState(studentProfile.isOnline);
-  const [follow, setFollow] = useState();
   return (
     <div>
       <div
