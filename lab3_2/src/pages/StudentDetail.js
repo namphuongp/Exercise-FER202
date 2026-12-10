@@ -1,7 +1,7 @@
 import React from "react";
 import Header from "../components/Header";
 import xeoAvatar from "../data/Xèo.jpg";
-import { Badge, Button, Card, Col, Row } from "react-bootstrap";
+import { Badge, Button, Card, Col, Row, Table } from "react-bootstrap";
 import { useNavigate, useParams } from "react-router-dom";
 import students from "../data/student";
 
@@ -35,43 +35,47 @@ function StudentDetail() {
       <div>
         <h2 className="text-center mb-4">Student Detail Information</h2>
 
-        <Row className="align-items-center">
+        <Row className="align-items-center g-4">
           <Col md={6} className="text-center">
             <img
-              src={xeoAvatar}
-              alt="abc"
+              src={student.avatar || xeoAvatar}
+              alt={student.name}
+              className="rounded shadow-sm"
               style={{
-                width: "400px",
+                width: "100%",
+                maxWidth: "400px",
                 height: "400px",
+                objectFit: "cover",
               }}
             />
           </Col>
 
           <Col md={6}>
+            <Table bordered hover className="mb-4 w-50">
+              <tbody>
+                <tr>
+                  <th>ID</th>
+                  <td>{student.id}</td>
+                </tr>
+                <tr>
+                  <th>Student Name</th>
+                  <td>{student.name}</td>
+                </tr>
+                <tr>
+                  <th>Major</th>
+                  <td>{student.major}</td>
+                </tr>
+                <tr>
+                  <th>GPA</th>
+                  <td>{student.gpa}</td>
+                </tr>
+              </tbody>
+            </Table>
+
             <div>
-              <div className="mb-3">
-                <strong>Student ID: </strong>
-                {student.id}
-              </div>
-              <div className="mb-3">
-                <strong>Student name: </strong>
-                {student.name}
-              </div>
-              <div className="mb-3">
-                <strong>Major: </strong>
-                {student.major}
-              </div>
-
-              <div className="mb-4">
-                <strong>GPA: </strong>
-                <span>{student.gpa}</span>
-              </div>
-
-              <div className="">
-                <Button onClick={() => navigate("/students")}>
-                  Go back to Student List
-                </Button>
-              </div>
+              <Button variant="primary" onClick={() => navigate("/students")}>
+                Back to students list
+              </Button>
             </div>
           </Col>
         </Row>
