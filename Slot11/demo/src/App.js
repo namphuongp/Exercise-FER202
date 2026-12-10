@@ -3,6 +3,7 @@ import Home from "./pages/Home";
 import About from "./pages/About";
 import ProductList from "./pages/ProductList";
 import ProductDetail from "./pages/ProductDetail";
+import NotFound from "./pages/NotFound";
 function App() {
   return (
     <BrowserRouter>
@@ -12,6 +13,7 @@ function App() {
         <Route path="/about" element={<About />} />
         <Route path="/products" element={<ProductList />} />
         <Route path="/products/:id" element={<ProductDetail />} />
+        <Route path= "*" element = {<NotFound/>}/>
       </Routes>
     </BrowserRouter>
   );

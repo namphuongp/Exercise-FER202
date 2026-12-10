@@ -1,28 +1,30 @@
 import React from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, useNavigate } from "react-router-dom";
 import { products } from "../data/data";
+
 function ProductDetail() {
   const { id } = useParams();
-  const product = products.find((p) => p.id === parseInt(id));
+  const navigate = useNavigate();
+  const product = products.find((p) => p.id === parseInt(id, 10));
+
   if (!product) {
     return (
       <>
         <div>Product not found</div>
-        <Link to="/products">Back to Product List</Link>
+        <Link  to="/products">Back to Product List</Link>
       </>
     );
   }
+
   return (
     <>
-    <Link to="/products">Back to Product List</Link>
+      <button onClick={() => navigate("/products")}>Back to Product List</button>
       <div>ProductDetail</div>
       <p>Product ID: {id}</p>
-      {product && (
-        <div>
-          <h3>{product.name}</h3>
-          <p>Price: ${product.price.toFixed(2)}</p>
-        </div>
-      )}
+      <div>
+        <h3>{product.name}</h3>
+        <p>Price: ${product.price.toFixed(2)}</p>
+      </div>
     </>
   );
 }
