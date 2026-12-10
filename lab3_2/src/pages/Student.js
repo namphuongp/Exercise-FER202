@@ -131,9 +131,7 @@ function Student() {
                   }}
                 />
                 <Card.Body className="flex-grow-1">
-                  <Card.Subtitle className="mb-1x">
-                    {s.id}
-                  </Card.Subtitle>
+                  <Card.Subtitle className="mb-1x">{s.id}</Card.Subtitle>
                   <Card.Title className="fs-6">{s.name}</Card.Title>
                   <div className="d-flex align-items-center justify-content-between mt-2">
                     <Badge bg="secondary">{s.major}</Badge>
@@ -149,10 +147,7 @@ function Student() {
                 >
                   View Detail
                 </Button>
-                <Button
-                >
-                  Favorite
-                </Button>
+                <Button>Favorite</Button>
               </div>
             </Card>
           </Col>
