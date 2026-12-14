@@ -4,21 +4,24 @@ import { Badge, Button, Card, Col, Form, Row } from "react-bootstrap";
 import { useSearchParams, useNavigate } from "react-router-dom";
 import students from "../data/student";
 import xeoAvatar from "../data/Xèo.jpg";
+
 function Student() {
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
-  const keyword = searchParams.get("keyword") || "";
+
+  const name = searchParams.get("name") || "";
   const sort = searchParams.get("sort") || "";
   const major = searchParams.get("major") || "";
 
+  // Hàm cập nhật URL params 
   function updateParams(updates) {
-    const nextParams = Object.fromEntries(searchParams);
+    const nextParams = new URLSearchParams(searchParams);
 
     Object.entries(updates).forEach(([key, value]) => {
       if (value === "" || value === null || value === undefined) {
-        delete nextParams[key];
+        nextParams.delete(key);
       } else {
-        nextParams[key] = value;
+        nextParams.set(key, value);
       }
     });
 
@@ -26,15 +29,15 @@ function Student() {
   }
 
   function keywordChangeHandler(e) {
-    updateParams({ keyword: e.target.value });
+    updateParams({ name: e.target.value, page: 1 });
   }
 
   function sortChangeHandler(e) {
-    updateParams({ sort: e.target.value });
+    updateParams({ sort: e.target.value, page: 1 });
   }
 
   function majorChangeHandler(e) {
-    updateParams({ major: e.target.value });
+    updateParams({ major: e.target.value, page: 1 });
   }
 
   const majors = [...new Set(students.map((s) => s.major))];
@@ -43,7 +46,7 @@ function Student() {
     .filter((s) => {
       const matchesKeyword = s.name
         .toLowerCase()
-        .includes(keyword.toLowerCase());
+        .includes(name.toLowerCase());
       const matchesMajor = !major || s.major === major;
       return matchesKeyword && matchesMajor;
     })
@@ -52,33 +55,24 @@ function Student() {
       if (sort === "desc") return b.gpa - a.gpa;
       return 0;
     });
-  //lấy số phân trang từ url
+
+  // Cấu hình phân trang: 8 item / trang
   const page = Math.max(Number(searchParams.get("page") || 1), 1);
-  const pageSize = 3;
-  const totalPages = Math.ceil(filteredStudents.length / pageSize);
+  const pageSize = 8;
+  const totalPages = Math.max(Math.ceil(filteredStudents.length / pageSize), 1);
   const currentPage = Math.min(page, totalPages);
-  //lấy sản phẩm cho trang hiện tại
+
+  // Cắt mảng lấy đúng 8 sinh viên cho trang hiện tại
   const startIndex = (currentPage - 1) * pageSize;
-  const paginatedProducts = filteredStudents.slice(
+  const paginatedStudents = filteredStudents.slice(
     startIndex,
-    startIndex + pageSize,
+    startIndex + pageSize
   );
-  //hàm cập nhật url
-  function updateParams(changes) {
-    //sao chép các tham số của url hiện tại
-    const nextParams = new URLSearchParams(searchParams);
-    Object.entries(changes).forEach(([key, value]) => {
-      if (value === undefined || value === null) {
-        nextParams.delete(key);
-      } else {
-        nextParams.set(key, value);
-      }
-    });
-    setSearchParams(nextParams);
-  }
+
   function goToPage(newPage) {
     updateParams({ page: newPage });
   }
+
   return (
     <div>
       <Header />
@@ -87,7 +81,7 @@ function Student() {
           type="text"
           placeholder="Search by name..."
           style={{ maxWidth: "500px" }}
-          value={keyword}
+          value={name}
           onChange={keywordChangeHandler}
         />
 
@@ -118,7 +112,7 @@ function Student() {
       </div>
 
       <Row className="mx-4 mt-4 g-3">
-        {filteredStudents.map((s) => (
+        {paginatedStudents.map((s) => (
           <Col key={s.id} md={4} lg={3}>
             <Card className="d-flex flex-column">
               <div className="d-flex flex-row">
@@ -126,59 +120,75 @@ function Student() {
                   src={xeoAvatar}
                   alt={s.name}
                   style={{
+                    marginTop: "20px",
                     width: "110px",
+                    height: "110px",
                     objectFit: "cover",
+                   borderRadius: "50%",
+                   border: "2px solid #ccc"
                   }}
                 />
-                <Card.Body className="flex-grow-1">
-                  <Card.Subtitle className="mb-1x">{s.id}</Card.Subtitle>
-                  <Card.Title className="fs-6">{s.name}</Card.Title>
-                  <div className="d-flex align-items-center justify-content-between mt-2">
-                    <Badge bg="secondary">{s.major}</Badge>
-                    <span>GPA: {s.gpa.toFixed(2)}</span>
+                <Card.Body>
+                  <Card.Subtitle className="mt-2 mb-3">{s.id}</Card.Subtitle>
+                  <Card.Title>{s.name}</Card.Title>
+                  <div className="d-flex align-items-center justify-content-between mt-4">
+                    <Badge bg="primary">{s.major}</Badge>
+                    <span>GPA: {s.gpa}</span>
                   </div>
                 </Card.Body>
               </div>
 
               <div className="d-flex justify-content-center mt-3 mb-3">
                 <Button
-                  className="me-2 "
+                  className="me-2 btn btn-outline"
                   onClick={() => navigate(`/students/${s.id}`)}
                 >
                   View Detail
                 </Button>
-                <Button>Favorite</Button>
+                <Button variant="outline-danger">Favorite</Button>
               </div>
             </Card>
           </Col>
         ))}
       </Row>
-      <div className="d-flex justify-content-center mt-3 mb-3">
-        <button
-          disabled={page === 1}
-          onClick={() => updateParams({ page: Math.max(page - 1, 1) })}
-        >
-          Previous
-        </button>
-        {Array.from({ length: totalPages }, (_, index) => index + 1).map(
-          (pageNumber) => (
-            <button
-              key={pageNumber}
-              disabled={pageNumber === page}
-              onClick={() => goToPage(pageNumber)}
-              style={{ fontWeight: pageNumber === page ? "bold" : "normal" }}
-            >
-              {pageNumber}
-            </button>
-          ),
-        )}
-        <button
-          disabled={page === totalPages}
-          onClick={() => updateParams({ page: Math.min(page + 1, totalPages) })}
-        >
-          Next
-        </button>
-      </div>
+
+      {/* Thanh phân trang */}
+      {filteredStudents.length > 0 && (
+        <div className="d-flex justify-content-center gap-2 mt-4 mb-4">
+          <Button
+            variant="outline-secondary"
+            size="sm"
+            disabled={currentPage === 1}
+            onClick={() => goToPage(Math.max(currentPage - 1, 1))}
+          >
+            Previous
+          </Button>
+
+          {Array.from({ length: totalPages }, (_, index) => index + 1).map(
+            (pageNumber) => (
+              <Button
+                key={pageNumber}
+                variant={
+                  pageNumber === currentPage ? "primary" : "outline-primary"
+                }
+                size="sm"
+                onClick={() => goToPage(pageNumber)}
+              >
+                {pageNumber}
+              </Button>
+            )
+          )}
+
+          <Button
+            variant="outline-secondary"
+            size="sm"
+            disabled={currentPage === totalPages}
+            onClick={() => goToPage(Math.min(currentPage + 1, totalPages))}
+          >
+            Next
+          </Button>
+        </div>
+      )}
     </div>
   );
 }

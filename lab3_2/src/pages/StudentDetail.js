@@ -33,7 +33,7 @@ function StudentDetail() {
     <div>
       <Header />
       <div>
-        <h2 className="text-center mb-4">Student Detail Information</h2>
+        <h2 className="text-center mb-4">Information</h2>
 
         <Row className="align-items-center g-4">
           <Col md={6} className="text-center">
@@ -45,7 +45,6 @@ function StudentDetail() {
                 width: "100%",
                 maxWidth: "400px",
                 height: "400px",
-                objectFit: "cover",
               }}
             />
           </Col>

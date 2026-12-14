@@ -21,7 +21,7 @@ function App() {
       const res = await axios.get(API);
       setEmployees(res.data);
     } catch (err) {
-      setApiError("Failed to fetch employees.");
+      setApiError("Không tải được dữ liệu. Hãy chạy JSON Server");
       console.error(err);
     }
   };
@@ -33,7 +33,6 @@ function App() {
   const change = (e) => {
     const { name, value } = e.target;
     setForm((prev) => ({ ...prev, [name]: value }));
-    // Xóa thông báo lỗi của trường đang nhập
     setErrors((prev) => ({ ...prev, [name]: "" }));
   };
 
@@ -41,13 +40,13 @@ function App() {
     const newErrors = {};
 
     if (!form.firstName.trim()) {
-      newErrors.firstName = "Vui lòng nhập First Name.";
+      newErrors.firstName = "Vui lòng nhập họ.";
     }
     if (!form.lastName.trim()) {
-      newErrors.lastName = "Vui lòng nhập Last Name.";
+      newErrors.lastName = "Vui lòng nhập tên.";
     }
     if (!form.empSalary) {
-      newErrors.empSalary = "Vui lòng nhập Lương.";
+      newErrors.empSalary = "Vui lòng nhập lương.";
     } else if (Number(form.empSalary) <= 0) {
       newErrors.empSalary = "Lương phải lớn hơn 0.";
     }
@@ -104,7 +103,7 @@ function App() {
       await axios.delete(`${API}/${id}`);
       await loadEmployee();
     } catch (err) {
-      setApiError("Failed to delete employee.");
+      setApiError("Lỗi khi xoá.");
       console.error(err);
     }
   };
@@ -118,16 +117,17 @@ function App() {
 
   return (
     <div className="App container mt-4">
-      <h1>Danh sách nhân viên</h1>
+      <h1>Quản lý nhân viên</h1>
 
-      {apiError && <p className="text-danger">{apiError}</p>}
-
-      <form onSubmit={save} className="d-flex gap-2 mb-4 align-items-start">
+      <form
+        onSubmit={save}
+        className="d-flex gap-2 mt-4 mb-4 align-items-start"
+      >
         <div className="flex-fill">
           <input
             type="text"
             name="firstName"
-            placeholder="First Name"
+            placeholder="Họ"
             value={form.firstName}
             onChange={change}
             className={`form-control ${errors.firstName ? "is-invalid" : ""}`}
@@ -141,7 +141,7 @@ function App() {
           <input
             type="text"
             name="lastName"
-            placeholder="Last Name"
+            placeholder="Tên"
             value={form.lastName}
             onChange={change}
             className={`form-control ${errors.lastName ? "is-invalid" : ""}`}
@@ -155,7 +155,7 @@ function App() {
           <input
             type="number"
             name="empSalary"
-            placeholder="Salary"
+            placeholder="Lương"
             value={form.empSalary}
             onChange={change}
             className={`form-control ${errors.empSalary ? "is-invalid" : ""}`}
@@ -174,14 +174,15 @@ function App() {
           </Button>
         )}
       </form>
-
+      {apiError && <p className="text-danger">{apiError}</p>}
+      <h2 className="mt-3 mb-3">Danh sách nhân viên (GET)</h2>
       <Table striped bordered hover responsive>
         <thead>
           <tr>
             <th>ID</th>
-            <th>Name</th>
-            <th>Salary</th>
-            <th>Actions</th>
+            <th>Họ tên</th>
+            <th>Lương</th>
+            <th>Thao tác</th>
           </tr>
         </thead>
         <tbody>
@@ -193,7 +194,7 @@ function App() {
                   ? `${employee.empName.firstName} ${employee.empName.lastName}`
                   : ""}
               </td>
-              <td>{employee.empSalary}</td>
+              <td>{Number(employee.empSalary).toLocaleString("vi-VN")} đ</td>
               <td className="d-flex gap-2">
                 <Button
                   variant="secondary"
@@ -214,6 +215,7 @@ function App() {
           ))}
         </tbody>
       </Table>
+      <div>Tổng số nhân viên: {employees.length}</div>
     </div>
   );
 }
